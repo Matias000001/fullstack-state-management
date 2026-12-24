@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import anecdoteService from './services/anecdotes'
 import { notify } from './notificationStore'
 
-const useAnecdoteStore = create((set, get) => ({
+export const useAnecdoteStore = create((set, get) => ({
   anecdotes: [],
   filter: '',
 
@@ -61,7 +61,7 @@ export const useAnecdotes = () => {
 
   return anecdotes.filter(anecdote =>
     anecdote.content.toLowerCase().includes(filter.toLowerCase())
-  )
+  ).toSorted((a, b) => b.votes - a.votes)
 }
 
 export const useAnecdoteActions = () =>
