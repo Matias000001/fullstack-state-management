@@ -1,11 +1,23 @@
+import { useGood, useNeutral, useBad } from '../store'
+
 const Statistics = () => {
-  const good = 0
-  const neutral = 0
-  const bad = 0
-  const all = 0
-  const average = 0
-  const positive = 0
-  
+  const good = useGood()
+  const neutral = useNeutral()
+  const bad = useBad()
+  const all = good + neutral + bad
+
+  if (all === 0) {
+    return (
+      <div>
+        <h2>statistics</h2>
+        <p>No feedback given</p>
+      </div>
+    )
+  }
+
+  const average = (good - bad) / all
+  const positive = (good / all) * 100
+
   return (
     <div>
       <h2>statistics</h2>
@@ -16,7 +28,7 @@ const Statistics = () => {
           <tr><td>bad</td><td>{bad}</td></tr>
           <tr><td>all</td><td>{all}</td></tr>
           <tr><td>average</td><td>{average}</td></tr>
-          <tr><td>positive</td><td>{positive}</td></tr>
+          <tr><td>positive</td><td>{positive} %</td></tr>
         </tbody>
       </table>
     </div>
