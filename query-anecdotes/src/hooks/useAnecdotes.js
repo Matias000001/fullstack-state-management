@@ -12,11 +12,14 @@ export const useAnecdotes = () => {
     retry: 1
   })
 
-  const newAnecdoteMutation = useMutation({
+    const newAnecdoteMutation = useMutation({
     mutationFn: createAnecdote,
     onSuccess: (newAnecdote) => {
       queryClient.invalidateQueries({ queryKey: ['anecdotes'] })
       showNotification(`anecdote '${newAnecdote.content}' created`)
+    },
+    onError: (error) => {
+      showNotification(error.message)
     }
   })
 
