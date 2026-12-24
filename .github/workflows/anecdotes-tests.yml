@@ -2,7 +2,7 @@ name: Anecdotes tests
 
 on:
   push:
-    branches: [xmain]
+    branches: [main]
 
 jobs:
   playwright-tests:
@@ -28,7 +28,9 @@ jobs:
 
       - name: Run Playwright tests
         working-directory: anecdotes-tests
-        run: npx playwright test
+        run:
+          cp ../anecdotes/db.json db-test.json
+          npx playwright test
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
