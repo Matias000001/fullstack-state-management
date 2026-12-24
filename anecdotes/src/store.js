@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import anecdoteService from './services/anecdotes'
+import { notify } from './notificationStore'
 
-const useAnecdoteStore = create(set => ({
+const useAnecdoteStore = create((set, get) => ({
   anecdotes: [],
   filter: '',
 
@@ -11,24 +12,31 @@ const useAnecdoteStore = create(set => ({
       set({ anecdotes })
     },
 
-    vote: id => set(state => ({
-      anecdotes: state.anecdotes.map(anecdote =>
-        anecdote.id === id
-          ? { ...anecdote, votes: anecdote.votes + 1 }
-          : anecdote
-      )
-    })),
+    vote: async id => {
+      const anecdote = get().anecdotes.find(a => a.id === id)
 
-    add: content => {
-      const anecdote = {
-        content,
-        id: crypto.randomUUID(),
-        votes: 0
-      }
+      const updated = await anecdoteService.update(id, {
+        ...anecdote,
+        votes: anecdote.votes + 1
+      })
+
+      set(state => ({
+        anecdotes: state.anecdotes.map(a =>
+          a.id === id ? updated : a
+        )
+      }))
+
+      notify(`you voted '${updated.content}'`)
+    },
+
+    add: async content => {
+      const anecdote = await anecdoteService.createNew(content)
 
       set(state => ({
         anecdotes: state.anecdotes.concat(anecdote)
       }))
+
+      notify(`you created '${anecdote.content}'`)
     },
 
     setFilter: value => set({ filter: value })
